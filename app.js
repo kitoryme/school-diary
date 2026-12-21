@@ -7,19 +7,77 @@ if (window.Telegram && window.Telegram.WebApp) {
 
 const defaultState = {
   subjects: [
-    { uid: 1, name: 'Алгебра', grades: [5, 4, 4, 5] },
-    { uid: 2, name: 'Русский язык', grades: [4, 4, 5] },
-    { uid: 3, name: 'Физика', grades: [5, 5, 4] }
+    { uid: 1, name: 'Алгебра', grades: [5, 5, 3, 3, 5, 5, 4, 4, 4] },
+    { uid: 2, name: 'Англ. яз.', grades: [5, 5, 4, 4, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5] },
+    { uid: 3, name: 'Биология', grades: [5, 5, 5, 4, 5, 4, 5, 5, 3, 5, 4, 5, 5, 5, 5, 5, 5, 4, 4, 5, 5] },
+    { uid: 4, name: 'География', grades: [4, 5, 4, 5, 5, 4, 5, 3, 5, 5, 5, 5, 4, 4, 5, 5, 4] },
+    { uid: 5, name: 'География ИП', grades: [5] },
+    { uid: 6, name: 'Геометрия', grades: [4, 4, 5, 4] },
+    { uid: 7, name: 'Информатика', grades: [5, 5, 4, 5, 5, 5] },
+    { uid: 8, name: 'История', grades: [5, 5, 2, 5, 5, 5, 4, 4, 3, 2, 4, 4, 5, 5] },
+    { uid: 9, name: 'Литература', grades: [5, 5, 5, 5, 5, 5, 4, 5, 4, 5, 4, 5, 4] },
+    { uid: 10, name: 'ОБЗР', grades: [4] },
+    { uid: 11, name: 'Обществознание', grades: [4, 5, 4, 5, 5, 4] },
+    { uid: 12, name: 'Русский язык', grades: [4, 5, 5, 5, 4, 5, 5, 5, 4, 4] },
+    { uid: 13, name: 'ТВиС', grades: [5, 5, 5, 5] },
+    { uid: 14, name: 'Труд', grades: [5, 5, 5, 5, 5, 5, 5, 4, 4, 4] },
+    { uid: 15, name: 'Физика', grades: [5, 5, 5, 5, 4, 5, 5, 5, 4, 4, 5] },
+    { uid: 16, name: 'Химия', grades: [5, 2, 4, 4, 5, 5, 5] }
   ],
   schedule: {
-    Mon: [{ time: '08:30 - 09:15', name: 'Разговоры о важном' }, { time: '09:25 - 10:10', name: 'Алгебра' }],
-    Tue: [], Wed: [], Thu: [], Fri: [], Sat: []
+    Mon: [
+      { time: '08:30 — 09:10', name: '1. КВД РОВ' },
+      { time: '09:20 — 10:00', name: '2. Информатика' },
+      { time: '10:10 — 10:50', name: '3. История' },
+      { time: '11:00 — 11:40', name: '4. Алгебра' },
+      { time: '11:55 — 12:35', name: '5. Литература' },
+      { time: '12:50 — 13:30', name: '6. География' },
+      { time: '13:40 — 14:20', name: '7. Русский язык' },
+      { time: '14:30 — 15:10', name: '8. Труд' }
+    ],
+    Tue: [
+      { time: '09:20 — 10:00', name: '2. Обществознание' },
+      { time: '10:10 — 10:50', name: '3. Геометрия' },
+      { time: '11:00 — 11:40', name: '4. Геометрия' },
+      { time: '11:55 — 12:35', name: '5. Англ. яз.' },
+      { time: '12:50 — 13:30', name: '6. Англ. яз.' },
+      { time: '13:40 — 14:20', name: '7. Русский язык' },
+      { time: '14:30 — 15:10', name: '8. Обществознание' }
+    ],
+    Wed: [
+      { time: '10:10 — 10:50', name: '3. Физика' },
+      { time: '11:00 — 11:40', name: '4. Экономика' },
+      { time: '11:55 — 12:35', name: '5. Англ. яз.' },
+      { time: '12:50 — 13:30', name: '6. Биология' },
+      { time: '13:40 — 14:20', name: '7. Алгебра' },
+      { time: '14:30 — 15:10', name: '8. Физкультура' }
+    ],
+    Thu: [
+      { time: '08:30 — 09:10', name: '1. История' },
+      { time: '09:20 — 10:00', name: '2. Литература' },
+      { time: '10:10 — 10:50', name: '3. Химия' },
+      { time: '11:00 — 11:40', name: '4. Физкультура' },
+      { time: '11:55 — 12:35', name: '5. Биология' },
+      { time: '12:50 — 13:30', name: '6. Физика' },
+      { time: '13:40 — 14:20', name: '7. КВД РМГ' },
+      { time: '14:30 — 15:10', name: '8. ОБЗР' }
+    ],
+    Fri: [
+      { time: '09:20 — 10:00', name: '2. География' },
+      { time: '10:10 — 10:50', name: '3. Литература' },
+      { time: '11:00 — 11:40', name: '4. Обществознание' },
+      { time: '11:55 — 12:35', name: '5. ТВиС' },
+      { time: '12:50 — 13:30', name: '6. Литература' },
+      { time: '13:40 — 14:20', name: '7. Биология' },
+      { time: '14:30 — 15:10', name: '8. География ИП' }
+    ],
+    Sat: []
   },
-  hw: [{ uid: 1, text: 'Физика: §12, задачи 1-3', date: 'На вторник', done: false }]
+  hw: []
 };
 
-let state = JSON.parse(localStorage.getItem('darkDiaryState')) || defaultState;
-const save = () => localStorage.setItem('darkDiaryState', JSON.stringify(state));
+let state = JSON.parse(localStorage.getItem('darkDiaryState_v2')) || defaultState;
+const save = () => localStorage.setItem('darkDiaryState_v2', JSON.stringify(state));
 
 function calcNeeded(grades, target) {
   const sum = grades.reduce((a, b) => a + b, 0);
@@ -70,7 +128,7 @@ function renderSchedule() {
   items.forEach((it, i) => {
     const r = document.createElement('div');
     r.className = 'schedule-row';
-    r.innerHTML = `<div>${i + 1}. ${it.name}</div><div class="time-tag">${it.time}</div>`;
+    r.innerHTML = `<div>${it.name}</div><div class="time-tag">${it.time}</div>`;
     r.onclick = () => { if (confirm('Удалить урок?')) { items.splice(i, 1); save(); renderSchedule(); } };
     box.appendChild(r);
   });
@@ -100,7 +158,7 @@ function renderStats() {
 
 document.getElementById('btnAddSubj').onclick = () => { const n = prompt('Название предмета:'); if (n && n.trim()) { state.subjects.push({ uid: Date.now(), name: n.trim(), grades: [] }); save(); renderGrades(); } };
 document.getElementById('daySelect').onchange = renderSchedule;
-document.getElementById('btnAddLesson').onclick = () => { const d = document.getElementById('daySelect').value, n = prompt('Урок:'); if (!n) return; const t = prompt('Время:', '08:30 - 09:15') || ''; state.schedule[d].push({ name: n.trim(), time: t.trim() }); save(); renderSchedule(); };
+document.getElementById('btnAddLesson').onclick = () => { const d = document.getElementById('daySelect').value, n = prompt('Урок:'); if (!n) return; const t = prompt('Время:', '08:30 — 09:10') || ''; state.schedule[d].push({ name: n.trim(), time: t.trim() }); save(); renderSchedule(); };
 document.getElementById('btnAddHw').onclick = () => { const t = document.getElementById('hwInput').value.trim(), d = document.getElementById('hwDate').value.trim() || 'Без срока'; if (!t) return; state.hw.unshift({ uid: Date.now(), text: t, date: d, done: false }); document.getElementById('hwInput').value = ''; document.getElementById('hwDate').value = ''; save(); renderHw(); };
 
 document.querySelectorAll('.nav-item').forEach(el => {
