@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Дневник</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --card: rgba(255, 255, 255, 0.045);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text: #f3f4f6;
+      --muted: #8e929b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 16px 90px;
+      background-image: 
+        radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 15% 60%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 700;
+      background: linear-gradient(180deg, #ffffff 0%, #8a8f98 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .big-avg {
+      font-size: 44px;
+      font-weight: 800;
+      background: linear-gradient(180deg, #ffffff 20%, #7d828c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .sub-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .btn {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.06) 100%);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .subject-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .subject-name { font-size: 16px; font-weight: 600; cursor: pointer; }
+
+    .subject-avg {
+      font-size: 16px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .grades-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .grade-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.14);
+      cursor: pointer;
+    }
+
+    .grade-pill.g5 { color: #ffffff; border-color: rgba(255,255,255,0.38); }
+    .grade-pill.g4 { color: #d1d5db; }
+    .grade-pill.g3 { color: #9ca3af; }
+    .grade-pill.g2 { color: #6b7280; border-style: dashed; }
+
+    .add-grade-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .mini-btns { display: flex; gap: 6px; }
+
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .calc-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      background: rgba(18, 18, 22, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px;
+      z-index: 100;
+    }
+
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-item.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    input, select {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    select option {
+      background: #141418;
+      color: #fff;
+    }
+
+    .hw-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .hw-item:last-child { border-bottom: none; }
+    .hw-done { text-decoration: line-through; color: var(--muted); }
+
+    .chart-bar-wrap { margin-bottom: 12px; }
+    .chart-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+    .chart-track {
+      height: 8px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .chart-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6b7280, #ffffff);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      cursor: pointer;
+    }
+    .schedule-row:last-child { border-bottom: none; }
+    .time-tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.06);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .empty-msg {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="title" id="pageTitle">Оценки</div>
+    <div class="badge">Порог 5: ≥ 4.50</div>
+  </div>
+
+  <div id="tab-grades" class="tab active">
+    <div class="glass-card hero-stats">
+      <div>
+        <div class="big-avg" id="overallAvg">0.00</div>
+        <div class="sub-label">Общий средний балл</div>
+      </div>
+      <button class="btn" onclick="addSubjectPrompt()">+ Предмет</button>
+    </div>
+    <div id="subjectsList"></div>
+  </div>
+
+  <div id="tab-schedule" class="tab">
+    <div class="glass-card">
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <select id="daySelect" onchange="renderSchedule()" style="margin-bottom:0;">
+          <option value="Пн">Понедельник</option>
+          <option value="Вт">Вторник</option>
+          <option value="Ср">Среда</option>
+          <option value="Чт">Четверг</option>
+          <option value="Пт">Пятница</option>
+          <option value="Сб">Суббота</option>
+        </select>
+        <button class="btn" onclick="addLessonPrompt()" style="white-space:nowrap;">+ Урок</button>
+      </div>
+      <div id="scheduleList"></div>
+    </div>
+  </div>
+
+  <div id="tab-hw" class="tab">
+    <div class="glass-card">
+      <input type="text" id="hwInput" placeholder="Что задали? (например: Алгебра №145)" />
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="hwDate" placeholder="Срок (например: на завтра)" style="margin-bottom:0;" />
+        <button class="btn" onclick="addHw()">Добавить</button>
+      </div>
+    </div>
+    <div class="glass-card" id="hwList"></div>
+  </div>
+
+  <div id="tab-stats" class="tab">
+    <div class="glass-card">
+      <div style="font-size:15px; font-weight:600; margin-bottom:14px;">Успеваемость по предметам</div>
+      <div id="chartsContainer"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active" onclick="switchTab('grades', 'Оценки', this)">Оценки</div>
+    <div class="nav-item" onclick="switchTab('schedule', 'Расписание', this)">Уроки</div>
+    <div class="nav-item" onclick="switchTab('hw', 'Домашка', this)">ДЗ</div>
+    <div class="nav-item" onclick="switchTab('stats', 'Аналитика', this)">Графики</div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      const tg = window.Telegram.WebApp;
+      tg.expand();
+      tg.setHeaderColor('#0a0a0c');
+      tg.setBackgroundColor('#0a0a0c');
+    }
+
+    let state = JSON.parse(localStorage.getItem('darkDiaryState')) || {
+      subjects: [
+        { id: 1, name: 'Алгебра', grades: [5, 4, 4, 5] },
+        { id: 2, name: 'Русский язык', grades: [4, 4, 5] },
+        { id: 3, name: 'Физика', grades: [5, 5, 4] }
+      ],
+      schedule: {
+        'Пн': [
+          { time: '08:30 - 09:15', name: 'Разговоры о важном' },
+          { time: '09:25 - 10:10', name: 'Алгебра' },
+          { time: '10:30 - 11:15', name: 'Физика' }
+        ],
+        'Вт': [],
+        'Ср': [],
+        'Чт': [],
+        'Пт': [],
+        'Сб': []
+      },
+      hw: [
+        { id: 1, text: 'Физика: §12, задачи 1-3', date: 'На вторник', done: false }
+      ]
+    };
+
+    function save() {localStorage.setItem('darkDiaryState', JSON.stringify(state));
+}
+function calcNeeded(grades, target) {
+if (!grades.length) return 'Нет оценок';
+const sum = grades.reduce((a, b) => a + b, 0);
+const count = grades.length;
+if (sum / count >= target) return 'Цель достигнута ✓';
+if (target >= 5) return 'Недостижимо только пятёрками';
+const needed5 = Math.ceil((target * count - sum) / (5 - target));
+return 'До ' + target.toFixed(2) + ' нужно пятёрок: ' + needed5;
+}
+function renderGrades() {
+const list = document.getElementById('subjectsList');
+list.innerHTML = '';
+let totalSum = 0;
+let totalCount = 0;
+state.subjects.forEach((subj, idx) => {
+const sum = subj.grades.reduce((a, b) => a + b, 0);
+const avg = subj.grades.length ? (sum / subj.grades.length) : 0;
+totalSum += sum;
+totalCount += subj.grades.length;
+let hint = 'Добавь оценки';
+if (subj.grades.length) {
+if (avg < 3.5) hint = calcNeeded(subj.grades, 3.5);
+else if (avg < 4.5) hint = calcNeeded(subj.grades, 4.5);
+else hint = 'Идёт на 5 (≥ 4.50)';
+}
+const gradesHtml = subj.grades.map((g, gIdx) =>
+'' + g + ''
+).join('');
+list.innerHTML +=
+'' +
+'' +
+'' + subj.name + '' +
+'' + (avg ? avg.toFixed(2) : '—') + '' +
+'' +
+'' + (gradesHtml || 'Оценок пока нет') + '' +
+'' +
+'' + hint + '' +
+'' +
+'+5' +
+'+4' +
+'+3' +
+'+2' +
+'' +
+'' +
+'';
+});
+const overall = totalCount ? (totalSum / totalCount).toFixed(2) : '0.00';
+document.getElementById('overallAvg').innerText = overall;
+}
+function addGrade(subjIdx, val) {
+state.subjects[subjIdx].grades.push(val);
+save();
+renderGrades();
+}
+function removeGrade(subjIdx, gradeIdx) {
+state.subjects[subjIdx].grades.splice(gradeIdx, 1);
+save();
+renderGrades();
+}
+function addSubjectPrompt() {
+const name = prompt('Название предмета:');
+if (name && name.trim()) {
+state.subjects.push({ id: Date.now(), name: name.trim(), grades: [] });
+save();
+renderGrades();
+}
+}
+function deleteSubject(idx) {
+if (confirm('Удалить предмет "' + state.subjects[idx].name + '"?')) {
+state.subjects.splice(idx, 1);
+save();
+renderGrades();
+}
+}
+function renderSchedule() {
+const day = document.getElementById('daySelect').value;
+const box = document.getElementById('scheduleList');
+const items = state.schedule[day] || [];
+if (!items.length) {
+box.innerHTML = 'На этот день уроки не добавлены';
+return;
+}
+box.innerHTML = items.map((item, i) =>
+'' +
+'' + (i + 1) + '. ' + item.name + '' +
+'' + item.time + '' +
+''
+).join('');
+}
+function addLessonPrompt() {
+const day = document.getElementById('daySelect').value;
+const name = prompt('Название урока:');
+if (!name) return;
+const time = prompt('Время (например: 11:30 - 12:15):', '08:30 - 09:15') || '';
+state.schedule[day].push({ name: name.trim(), time: time.trim() });
+save();
+renderSchedule();
+}
+function removeLesson(day, idx) {
+if (confirm('Удалить этот урок из расписания?')) {
+state.schedule[day].splice(idx, 1);
+save();
+renderSchedule();
+}
+}
+function renderHw() {
+const box = document.getElementById('hwList');
+if (!state.hw.length) {
+box.innerHTML = 'Заданий пока нет';
+return;
+}
+box.innerHTML = state.hw.map((item, idx) =>
+'' +
+'' +
+'' + item.text + '' +
+'' + item.date + '' +
+'' +
+'✕' +
+''
+).join('');
+}
+function addHw() {
+const text = document.getElementById('hwInput').value.trim();
+const date = document.getElementById('hwDate').value.trim() || 'Без срока';
+if (!text) return;
+state.hw.unshift({ id: Date.now(), text: text, date: date, done: false });
+document.getElementById('hwInput').value = '';
+document.getElementById('hwDate').value = '';
+save();
+renderHw();
+}
+function toggleHw(idx) {
+state.hw[idx].done = !state.hw[idx].done;
+save();
+renderHw();
+}
+function deleteHw(idx) {
+state.hw.splice(idx, 1);
+save();
+renderHw();
+}
+function renderStats() {
+const box = document.getElementById('chartsContainer');
+if (!state.subjects.length) {
+box.innerHTML = 'Нет предметов для графика';
+return;
+}
+box.innerHTML = state.subjects.map(s => {
+const avg = s.grades.length ? (s.grades.reduce((a, b) => a + b, 0) / s.grades.length) : 0;
+const pct = (avg / 5) * 100;
+return (
+'' +
+'' +
+'' + s.name + '' +
+'' + (avg ? avg.toFixed(2) : '0.00') + '' +
+'' +
+'' +
+'' +
+'' +
+''
+);
+}).join('');
+}
+function switchTab(tabId, title, el) {
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+document.getElementById('tab-' + tabId).classList.add('active');
+el.classList.add('active');
+document.getElementById('pageTitle').innerText = title;
+if (tabId === 'stats') renderStats();
+if (tabId === 'schedule') renderSchedule();
+if (tabId === 'hw') renderHw();
+}
+renderGrades();
