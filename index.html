@@ -10,10 +10,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px 16px 96px; background-image: radial-gradient(circle at 80% 10%, rgba(255,255,255,0.08) 0%, transparent 45%), radial-gradient(circle at 15% 60%, rgba(255,255,255,0.05) 0%, transparent 50%); }
     .container { max-width: 540px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .title { font-size: 26px; font-weight: 700; background: linear-gradient(180deg, #fff 0%, #8a8f98 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .badge { font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; }
     .glass-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(14px); }
+    .timer-bar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 18px; background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02)); border: 1px solid rgba(255,255,255,0.15); margin-bottom: 14px; }
+    .timer-status { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .timer-lesson { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .timer-clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff, #9ca3af); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .hero-stats { display: flex; justify-content: space-between; align-items: center; }
     .big-avg { font-size: 44px; font-weight: 800; background: linear-gradient(180deg, #fff 20%, #7d828c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; }
     .sub-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
@@ -55,6 +59,10 @@
 <body>
 <div class="container">
   <div class="header"><div class="title" id="pageTitle">Оценки</div><div class="badge">Порог 5: ≥ 4.50</div></div>
+  <div class="timer-bar">
+    <div><div class="timer-status" id="timerStatus">Звонки</div><div class="timer-lesson" id="timerLesson">Загрузка...</div></div>
+    <div class="timer-clock" id="timerClock">--:--</div>
+  </div>
   <div id="tab-grades" class="tab active">
     <div class="glass-card hero-stats">
       <div><div class="big-avg" id="overallAvg">0.00</div><div class="sub-label">Общий средний балл</div></div>
@@ -80,6 +88,14 @@
   </div>
   <div id="tab-stats" class="tab">
     <div class="glass-card"><div style="font-size:15px; font-weight:600; margin-bottom:14px;">Успеваемость по предметам</div><div id="chartsContainer"></div></div>
+    <div class="glass-card">
+      <div style="font-size:15px; font-weight:600; margin-bottom:6px;">Резервная копия данных</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">Сохрани код оценок в Избранное ТГ, чтобы не потерять при очистке кэша.</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="btnExport" style="flex:1;">Скопировать бэкап</button>
+        <button class="btn" id="btnImport" style="flex:1;">Восстановить</button>
+      </div>
+    </div>
   </div>
 </div>
 <div class="nav">
@@ -88,6 +104,6 @@
   <div class="nav-item" data-tab="hw" data-title="Домашка">ДЗ</div>
   <div class="nav-item" data-tab="stats" data-title="Аналитика">Графики</div>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
